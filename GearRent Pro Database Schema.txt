@@ -1,0 +1,259 @@
+DROP DATABASE IF EXISTS gearrent_pro;
+CREATE DATABASE gearrent_pro;
+USE gearrent_pro;
+
+-- Table: Branch
+CREATE TABLE Branch (
+    branch_id VARCHAR(20) PRIMARY KEY,
+    branch_name VARCHAR(100) NOT NULL,
+    address VARCHAR(255),
+    contact_no VARCHAR(20),
+    status VARCHAR(20) DEFAULT 'Active'
+);
+
+-- Table: User (System Users)
+CREATE TABLE `User` (
+    user_id VARCHAR(50) PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,  -- In app, hash passwords!
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100),
+    role ENUM('Admin', 'Branch Manager', 'Staff') NOT NULL,
+    branch_id VARCHAR(20),
+    status VARCHAR(20) DEFAULT 'Active',
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
+);
+
+-- Table: Equipment Category
+CREATE TABLE Category (
+    category_id VARCHAR(50) PRIMARY KEY,
+    category_name VARCHAR(50) NOT NULL,
+    description TEXT,
+    base_price_factor DECIMAL(5,2) DEFAULT 1.00,
+    weekend_multiplier DECIMAL(5,2) DEFAULT 1.20,
+    late_fee_per_day DECIMAL(10,2) DEFAULT 500.00,
+    status VARCHAR(20) DEFAULT 'Active'
+);
+
+-- Table: Membership Level
+CREATE TABLE MembershipLevel (
+    level_id INT AUTO_INCREMENT PRIMARY KEY,
+    level_name VARCHAR(50) NOT NULL,
+    discount_percentage DECIMAL(5,2) DEFAULT 0.00,
+    description TEXT
+);
+
+-- Table: Customer
+CREATE TABLE Customer (
+    customer_id VARCHAR(20) PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    nic_passport VARCHAR(50) UNIQUE NOT NULL,
+    contact_no VARCHAR(20) NOT NULL,
+    email VARCHAR(100),
+    address TEXT,
+    membership_level_id INT DEFAULT 1,
+    status VARCHAR(20) DEFAULT 'Active',
+    FOREIGN KEY (membership_level_id) REFERENCES MembershipLevel(level_id)
+);
+
+-- Table: Equipment
+CREATE TABLE Equipment (
+    equipment_id VARCHAR(50) PRIMARY KEY,
+    equipment_code VARCHAR(50) UNIQUE NOT NULL,
+    category_id VARCHAR(50) NOT NULL,
+    branch_id VARCHAR(20) NOT NULL,
+    brand VARCHAR(50),
+    model VARCHAR(100),
+    purchase_year INT,
+    daily_base_price DECIMAL(10,2) NOT NULL,
+    security_deposit DECIMAL(10,2) NOT NULL,
+    status ENUM('Available', 'Reserved', 'Rented', 'Under Maintenance') DEFAULT 'Available',
+    FOREIGN KEY (category_id) REFERENCES Category(category_id),
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id)
+);
+
+-- Table: Reservation
+CREATE TABLE Reservation (
+    reservation_id VARCHAR(50) PRIMARY KEY,
+    equipment_id VARCHAR(50) NOT NULL,
+    customer_id VARCHAR(20) NOT NULL,
+    branch_id VARCHAR(20) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status ENUM('Active', 'Cancelled', 'Converted') DEFAULT 'Active',
+    created_by VARCHAR(50),
+    FOREIGN KEY (equipment_id) REFERENCES Equipment(equipment_id),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id),
+    FOREIGN KEY (created_by) REFERENCES `User`(user_id)
+);
+
+-- Table: Rental
+CREATE TABLE Rental (
+    rental_id VARCHAR(50) PRIMARY KEY,
+    equipment_id VARCHAR(50) NOT NULL,
+    customer_id VARCHAR(20) NOT NULL,
+    branch_id VARCHAR(20) NOT NULL,
+    reservation_id VARCHAR(50),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    actual_return_date DATE,
+    rental_amount DECIMAL(10,2) NOT NULL,
+    security_deposit DECIMAL(10,2) NOT NULL,
+    membership_discount DECIMAL(10,2) DEFAULT 0.00,
+    long_rental_discount DECIMAL(10,2) DEFAULT 0.00,
+    final_amount DECIMAL(10,2) NOT NULL,
+    payment_status ENUM('Paid', 'Partially Paid', 'Unpaid') DEFAULT 'Unpaid',
+    rental_status ENUM('Active', 'Returned', 'Overdue', 'Cancelled') DEFAULT 'Active',
+    late_fee DECIMAL(10,2) DEFAULT 0.00,
+    damage_charge DECIMAL(10,2) DEFAULT 0.00,
+    damage_description TEXT,
+    total_charges DECIMAL(10,2) DEFAULT 0.00,
+    refund_amount DECIMAL(10,2) DEFAULT 0.00,
+    additional_payment DECIMAL(10,2) DEFAULT 0.00,
+    created_by VARCHAR(50),
+    returned_by VARCHAR(50),
+    FOREIGN KEY (equipment_id) REFERENCES Equipment(equipment_id),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (branch_id) REFERENCES Branch(branch_id),
+    FOREIGN KEY (reservation_id) REFERENCES Reservation(reservation_id),
+    FOREIGN KEY (created_by) REFERENCES `User`(user_id),
+    FOREIGN KEY (returned_by) REFERENCES `User`(user_id)
+);
+
+-- Table: System Configuration
+CREATE TABLE SystemConfig (
+    config_id INT AUTO_INCREMENT PRIMARY KEY,
+    config_key VARCHAR(100) UNIQUE NOT NULL,
+    config_value VARCHAR(255) NOT NULL,
+    description TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Default System Configurations
+INSERT INTO SystemConfig (config_key, config_value, description) VALUES
+('MAX_RENTAL_DAYS', '30', 'Maximum rental duration in days'),
+('MAX_DEPOSIT_LIMIT', '500000', 'Maximum total security deposit per customer'),
+('LONG_RENTAL_DAYS', '7', 'Minimum days to qualify for long rental discount'),
+('LONG_RENTAL_DISCOUNT', '10', 'Long rental discount percentage');
+
+-- Default Membership Levels
+INSERT INTO MembershipLevel (level_name, discount_percentage, description) VALUES
+('Regular', 0.00, 'Standard membership with no discount'),
+('Silver', 5.00, 'Silver membership with 5% discount'),
+('Gold', 10.00, 'Gold membership with 10% discount');
+
+-- Sample Branches
+INSERT INTO Branch (branch_id, branch_name, address, contact_no) VALUES
+('PND001', 'Panadura Branch', 'Main Street, Panadura', '0382234567'),
+('GLE001', 'Galle Branch', 'Fort Area, Galle', '0912234567'),
+('COL001', 'Colombo Branch', 'Kollupitiya, Colombo 03', '0112345678');
+
+-- Default Users (passwords are plain - hash in application!)
+INSERT INTO `User` (user_id, username, password, full_name, email, role, branch_id) VALUES
+('USR001', 'admin', 'admin123', 'System Administrator', 'admin@gearrent.com', 'Admin', NULL),
+('USR002', 'manager_pnd', 'manager123', 'Kasun Silva', 'kasun@gearrent.com', 'Branch Manager', 'PND001'),
+('USR003', 'manager_gle', 'manager123', 'Nimal Perera', 'nimal@gearrent.com', 'Branch Manager', 'GLE001'),
+('USR004', 'staff_pnd', 'staff123', 'Saman Fernando', 'saman@gearrent.com', 'Staff', 'PND001'),
+('USR005', 'staff_gle', 'staff123', 'Ruwan Dias', 'ruwan@gearrent.com', 'Staff', 'GLE001');
+
+-- Equipment Categories
+INSERT INTO Category (category_id, category_name, description, base_price_factor, weekend_multiplier, late_fee_per_day) VALUES
+('C001', 'Camera', 'Professional cameras', 1.00, 1.20, 500.00),
+('C002', 'Lens', 'Camera lenses', 0.80, 1.15, 300.00),
+('C003', 'Drone', 'Aerial drones', 1.50, 1.30, 1000.00),
+('C004', 'Lighting', 'Lighting equipment', 0.70, 1.10, 400.00),
+('C005', 'Audio', 'Audio recording equipment', 0.90, 1.15, 450.00);
+
+-- Sample Equipment (23 items, corrected Audio category)
+INSERT INTO Equipment (equipment_id, equipment_code, category_id, branch_id, brand, model, purchase_year, daily_base_price, security_deposit, status) VALUES
+-- Panadura Branch
+('E001', 'CAM-PND-001', 'C001', 'PND001', 'Canon', 'EOS R5', 2023, 5000.00, 50000.00, 'Reserved'),
+('E002', 'CAM-PND-002', 'C001', 'PND001', 'Sony', 'A7 IV', 2023, 4500.00, 45000.00, 'Available'),
+('E003', 'CAM-PND-003', 'C001', 'PND001', 'Nikon', 'Z9', 2024, 6000.00, 60000.00, 'Available'),
+('E004', 'LENS-PND-001', 'C002', 'PND001', 'Canon', 'RF 24-70mm f/2.8', 2023, 2000.00, 25000.00, 'Available'),
+('E005', 'LENS-PND-002', 'C002', 'PND001', 'Sony', 'FE 70-200mm f/2.8', 2023, 2500.00, 30000.00, 'Available'),
+('E006', 'DRONE-PND-001', 'C003', 'PND001', 'DJI', 'Mavic 3 Pro', 2023, 4000.00, 80000.00, 'Reserved'),
+('E007', 'DRONE-PND-002', 'C003', 'PND001', 'DJI', 'Air 3', 2024, 3000.00, 60000.00, 'Rented'),
+('E008', 'LIGHT-PND-001', 'C004', 'PND001', 'Godox', 'SL-60W', 2023, 1500.00, 15000.00, 'Available'),
+('E009', 'AUDIO-PND-001', 'C005', 'PND001', 'Rode', 'Wireless GO II', 2023, 1800.00, 20000.00, 'Available'),
+-- Galle Branch
+('E010', 'CAM-GLE-001', 'C001', 'GLE001', 'Canon', 'EOS R6 Mark II', 2024, 4800.00, 48000.00, 'Rented'),
+('E011', 'CAM-GLE-002', 'C001', 'GLE001', 'Sony', 'A7R V', 2024, 5500.00, 55000.00, 'Rented'),
+('E012', 'LENS-GLE-001', 'C002', 'GLE001', 'Sony', 'FE 24-70mm f/2.8', 2023, 2200.00, 28000.00, 'Available'),
+('E013', 'LENS-GLE-002', 'C002', 'GLE001', 'Nikon', 'Z 24-120mm f/4', 2023, 1800.00, 22000.00, 'Available'),
+('E014', 'DRONE-GLE-001', 'C003', 'GLE001', 'DJI', 'Mini 4 Pro', 2024, 2500.00, 50000.00, 'Available'),
+('E015', 'DRONE-GLE-002', 'C003', 'GLE001', 'DJI', 'Inspire 3', 2024, 8000.00, 150000.00, 'Available'),
+('E016', 'LIGHT-GLE-001', 'C004', 'GLE001', 'Aputure', 'LS 60X', 2023, 1600.00, 18000.00, 'Available'),
+('E017', 'AUDIO-GLE-001', 'C005', 'GLE001', 'Zoom', 'H6 Black', 2023, 1500.00, 18000.00, 'Available'),
+-- Colombo Branch
+('E018', 'CAM-COL-001', 'C001', 'COL001', 'Canon', 'EOS R3', 2023, 7000.00, 70000.00, 'Available'),
+('E019', 'CAM-COL-002', 'C001', 'COL001', 'Sony', 'A1', 2023, 8000.00, 80000.00, 'Available'),
+('E020', 'LENS-COL-001', 'C002', 'COL001', 'Canon', 'RF 100-500mm f/4.5-7.1', 2024, 3000.00, 35000.00, 'Available'),
+('E021', 'DRONE-COL-001', 'C003', 'COL001', 'DJI', 'Mavic 3 Cine', 2024, 5000.00, 100000.00, 'Available'),
+('E022', 'LIGHT-COL-001', 'C004', 'COL001', 'Godox', 'VL300', 2024, 2000.00, 25000.00, 'Available'),
+('E023', 'AUDIO-COL-001', 'C005', 'COL001', 'Sennheiser', 'MKE 600', 2023, 2000.00, 25000.00, 'Available');
+
+-- Sample Customers
+INSERT INTO Customer (customer_id, full_name, nic_passport, contact_no, email, address, membership_level_id) VALUES
+('CUST-001', 'Amal Jayawardena', '199012345678', '0771234567', 'amal@gmail.com', 'Colombo 07', 3),
+('CUST-002', 'Sunil Perera', '198523456789', '0772345678', 'sunil@gmail.com', 'Panadura', 2),
+('CUST-003', 'Nimali Fernando', '199234567890', '0773456789', 'nimali@gmail.com', 'Galle', 1),
+('CUST-004', 'Kamal Silva', '198745678901', '0774567890', 'kamal@gmail.com', 'Matara', 2),
+('CUST-005', 'Rashmi Wijesinghe', '199556789012', '0775678901', 'rashmi@gmail.com', 'Kalutara', 1),
+('CUST-006', 'Prasad Bandara', '198867890123', '0776789012', 'prasad@gmail.com', 'Moratuwa', 3),
+('CUST-007', 'Sanduni Rathnayake', '199978901234', '0777890123', 'sanduni@gmail.com', 'Negombo', 2),
+('CUST-008', 'Chaminda Dissanayake', '198689012345', '0778901234', 'chaminda@gmail.com', 'Kandy', 1),
+('CUST-009', 'Dilani Perera', '199390123456', '0779012345', 'dilani@gmail.com', 'Kurunegala', 2),
+('CUST-010', 'Rohan Wickramasinghe', '199001234567', '0770123456', 'rohan@gmail.com', 'Anuradhapura', 1);
+
+-- Sample Reservations (active, future dates)
+INSERT INTO Reservation (reservation_id, equipment_id, customer_id, branch_id, start_date, end_date, status, created_by) VALUES
+('RES-2025-001', 'E001', 'CUST-001', 'PND001', '2025-12-28', '2026-01-03', 'Active', 'USR004'),
+('RES-2025-002', 'E006', 'CUST-002', 'PND001', '2025-12-29', '2026-01-05', 'Active', 'USR004');
+
+-- Sample Rentals (including overdue, returned with damage/late fee)
+INSERT INTO Rental (
+    rental_id, equipment_id, customer_id, branch_id, reservation_id,
+    start_date, end_date, actual_return_date,
+    rental_amount, security_deposit, membership_discount, long_rental_discount, final_amount,
+    payment_status, rental_status,
+    late_fee, damage_charge, damage_description, total_charges, refund_amount, additional_payment,
+    created_by, returned_by
+) VALUES
+-- Returned on time, no damage
+('RENT-2025-001', 'E002', 'CUST-003', 'PND001', NULL,
+ '2025-11-01', '2025-11-10', '2025-11-09',
+ 45000.00, 45000.00, 0.00, 4500.00, 40500.00,
+ 'Paid', 'Returned',
+ 0.00, 0.00, NULL, 0.00, 45000.00, 0.00,
+ 'USR004', 'USR004'),
+
+-- Overdue (end 2025-12-15, current 2025-12-25 → 10 days late)
+('RENT-2025-002', 'E010', 'CUST-001', 'GLE001', NULL,
+ '2025-11-20', '2025-12-15', NULL,
+ 48000.00, 48000.00, 4800.00, 0.00, 43200.00,
+ 'Paid', 'Overdue',
+ 5000.00, 0.00, NULL, 5000.00, 43000.00, 0.00,  -- late_fee example (500/day x 10)
+ 'USR005', NULL),
+
+-- Returned late with damage
+('RENT-2025-003', 'E007', 'CUST-004', 'PND001', NULL,
+ '2025-12-01', '2025-12-10', '2025-12-20',
+ 30000.00, 60000.00, 1500.00, 0.00, 28500.00,
+ 'Paid', 'Returned',
+ 10000.00, 15000.00, 'Scratched body and propeller damage', 25000.00, 35000.00, 0.00,  -- 10 days late + damage, refund remaining deposit
+ 'USR004', 'USR004'),
+
+-- Active rental (not overdue yet)
+('RENT-2025-004', 'E011', 'CUST-005', 'GLE001', NULL,
+ '2025-12-20', '2026-01-20', NULL,
+ 55000.00, 55000.00, 0.00, 5500.00, 49500.00,
+ 'Paid', 'Active',
+ 0.00, 0.00, NULL, 0.00, 0.00, 0.00,
+ 'USR005', NULL);
+
+-- Final equipment status update (consistent with rentals/reservations)
+UPDATE Equipment SET status = 'Rented' WHERE equipment_id IN ('E007', 'E010', 'E011');
+UPDATE Equipment SET status = 'Reserved' WHERE equipment_id IN ('E001', 'E006');
+UPDATE Equipment SET status = 'Available' WHERE equipment_id = 'E002';  -- returned

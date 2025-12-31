@@ -1,0 +1,240 @@
+/* GearRent Pro - Modern Dark Theme */
+
+/* Color Palette */
+.root {
+    -fx-primary-color: #2c3e50;      /* Deep Charcoal */
+    -fx-secondary-color: #e67e22;     /* GearRent Orange */
+    -fx-background-color: #ecf0f1;   /* Off-White */
+    -fx-dark-bg: #34495e;
+    -fx-light-text: #ecf0f1;
+    -fx-dark-text: #2c3e50;
+}
+
+/* Dashboard Styles */
+.dashboard-pane {
+    -fx-background-color: #ecf0f1;
+    -fx-padding: 40px;
+}
+
+.dashboard-title {
+    -fx-text-fill: #2c3e50;
+    -fx-font-weight: bold;
+}
+
+.section-title {
+    -fx-text-fill: #2c3e50;
+    -fx-font-weight: semibold;
+}
+
+/* Statistics Cards */
+.stat-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);
+    -fx-padding: 25px;
+    -fx-spacing: 10px;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+}
+
+.stat-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 6);
+    -fx-translate-y: -2px;
+}
+
+.stat-card-active {
+    -fx-border-color: #3498db;
+    -fx-border-width: 2px;
+}
+
+.stat-card-overdue {
+    -fx-border-color: #e74c3c;
+    -fx-border-width: 2px;
+}
+
+.stat-label {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
+.stat-value {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+}
+
+.stat-subtitle {
+    -fx-text-fill: #95a5a6;
+    -fx-font-size: 12px;
+}
+
+/* Action Buttons */
+.action-button {
+    -fx-background-radius: 8px;
+    -fx-padding: 15px 30px;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
+    -fx-min-width: 150px;
+}
+
+.action-button:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0, 0, 4);
+    -fx-translate-y: -2px;
+}
+
+.action-button:pressed {
+    -fx-translate-y: 0px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1);
+}
+
+.action-button-primary {
+    -fx-background-color: #e67e22;
+    -fx-text-fill: #ffffff;
+}
+
+.action-button-primary:hover {
+    -fx-background-color: #d35400;
+}
+
+.action-button-secondary {
+    -fx-background-color: #3498db;
+    -fx-text-fill: #ffffff;
+}
+
+.action-button-secondary:hover {
+    -fx-background-color: #2980b9;
+}
+
+.action-button-refresh {
+    -fx-background-color: #95a5a6;
+    -fx-text-fill: #ffffff;
+}
+
+.action-button-refresh:hover {
+    -fx-background-color: #7f8c8d;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    -fx-background-color: #2c3e50;
+}
+
+.sidebar-label {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 12px 20px;
+}
+
+.sidebar-label:hover {
+    -fx-background-color: #34495e;
+    -fx-background-radius: 5px;
+}
+
+/* Table Styles */
+.table-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #bdc3c7;
+    -fx-border-radius: 8px;
+}
+
+.table-view .column-header {
+    -fx-background-color: #34495e;
+    -fx-text-fill: #ecf0f1;
+    -fx-font-weight: bold;
+    -fx-padding: 10px;
+}
+
+.table-row-cell {
+    -fx-background-color: #ffffff;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f8f9fa;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #e67e22;
+    -fx-text-fill: #ffffff;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #ecf0f1;
+}
+
+/* Button Styles */
+.button {
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+    -fx-font-weight: semibold;
+}
+
+.button-primary {
+    -fx-background-color: #e67e22;
+    -fx-text-fill: #ffffff;
+}
+
+.button-primary:hover {
+    -fx-background-color: #d35400;
+}
+
+.button-secondary {
+    -fx-background-color: #3498db;
+    -fx-text-fill: #ffffff;
+}
+
+.button-secondary:hover {
+    -fx-background-color: #2980b9;
+}
+
+.button-danger {
+    -fx-background-color: #e74c3c;
+    -fx-text-fill: #ffffff;
+}
+
+.button-danger:hover {
+    -fx-background-color: #c0392b;
+}
+
+/* Text Field Styles */
+.text-field {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #bdc3c7;
+    -fx-border-radius: 6px;
+    -fx-padding: 8px;
+}
+
+.text-field:focused {
+    -fx-border-color: #e67e22;
+    -fx-border-width: 2px;
+}
+
+/* ComboBox Styles */
+.combo-box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #bdc3c7;
+    -fx-border-radius: 6px;
+}
+
+.combo-box:focused {
+    -fx-border-color: #e67e22;
+    -fx-border-width: 2px;
+}
+
+/* Top Bar */
+.top-bar {
+    -fx-background-color: #2c3e50;
+    -fx-padding: 15px 20px;
+}
+
+.top-bar-label {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+

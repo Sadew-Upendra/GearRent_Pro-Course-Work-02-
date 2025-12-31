@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="397.0" prefWidth="346.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.controller.CustomerDetailsFormController">
+   <children>
+      <Label alignment="CENTER" layoutX="38.0" layoutY="14.0" prefHeight="26.0" prefWidth="270.0" text="Enter Customer Details">
+         <font>
+            <Font name="Cambria Bold" size="18.0" />
+         </font>
+      </Label>
+      <Line endX="170.0" endY="-2.288818359375E-5" layoutX="150.0" layoutY="50.0" startX="-129.19998168945312" startY="-1.1444091796875E-5" />
+      <Label fx:id="branchCode" layoutX="20.0" layoutY="68.0" prefHeight="26.0" prefWidth="109.0" text="Customer ID:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <Label fx:id="branchName" layoutX="20.0" layoutY="103.0" prefHeight="26.0" prefWidth="109.0" text="Full Name:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <Label fx:id="address" layoutX="20.0" layoutY="140.0" prefHeight="26.0" prefWidth="109.0" text="NIC/Passport:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <Label fx:id="contactNo" layoutX="20.0" layoutY="173.0" prefHeight="26.0" prefWidth="138.0" text="Contact No:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <TextField fx:id="txtCode" layoutX="172.0" layoutY="68.0" prefHeight="26.0" prefWidth="153.0" />
+      <TextField fx:id="txtName" layoutX="172.0" layoutY="103.0" prefHeight="26.0" prefWidth="153.0" />
+      <TextField fx:id="txtNic" layoutX="172.0" layoutY="140.0" prefHeight="26.0" prefWidth="153.0" />
+      <TextField fx:id="txtContact" layoutX="172.0" layoutY="173.0" prefHeight="26.0" prefWidth="153.0" />
+      <Button fx:id="saveBtn" layoutX="209.0" layoutY="344.0" mnemonicParsing="false" onAction="#saveOnAction" text="Save">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Button>
+      <Button fx:id="clearBtn" layoutX="272.0" layoutY="344.0" mnemonicParsing="false" onAction="#clearOnAction" text="Clear">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Button>
+      <Label fx:id="contactNo1" layoutX="20.0" layoutY="209.0" prefHeight="26.0" prefWidth="138.0" text="Email:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <TextField fx:id="txtEmail" layoutX="172.0" layoutY="209.0" prefHeight="26.0" prefWidth="153.0" />
+      <Label fx:id="contactNo11" layoutX="20.0" layoutY="243.0" prefHeight="26.0" prefWidth="138.0" text="Address:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <TextField fx:id="txtAddress" layoutX="172.0" layoutY="243.0" prefHeight="26.0" prefWidth="153.0" />
+      <Label fx:id="contactNo111" layoutX="20.0" layoutY="278.0" prefHeight="26.0" prefWidth="138.0" text="Membership:">
+         <font>
+            <Font name="Cambria Bold" size="14.0" />
+         </font>
+      </Label>
+      <ComboBox fx:id="membershipComboBox" layoutX="170.0" layoutY="279.0" onAction="#membershipOnAction" prefHeight="26.0" prefWidth="154.0" promptText="Regular" />
+   </children>
+</AnchorPane>
